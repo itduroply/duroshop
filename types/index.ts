@@ -18,20 +18,23 @@ export type AuditAction = 'receive' | 'issue' | 'adjustment'
 export interface Branch {
   id: string
   name: string
-  region: string | null
-  address: string | null
-  active: boolean
+  region?: string | null
+  address?: string | null
+  location?: string | null
+  active?: boolean
+  is_active?: boolean
   created_at: string
 }
 
 export interface User {
   id: string
   clerk_user_id: string
-  name: string | null
+  name?: string | null
+  full_name?: string | null
   email: string | null
   role: UserRole
   branch_id: string | null
-  active: boolean
+  active?: boolean
   created_at: string
   branch?: Branch
 }
@@ -50,7 +53,9 @@ export interface PopItem {
   image_url: string | null
   unit: string
   description: string | null
-  active: boolean
+  active?: boolean
+  is_active?: boolean
+  low_stock_threshold?: number
   created_at: string
   category?: Category
 }
@@ -60,6 +65,9 @@ export interface Inventory {
   branch_id: string
   item_id: string
   quantity_on_hand: number
+  available_qty: number
+  issued_qty: number
+  low_stock_threshold: number
   updated_at: string
   branch?: Branch
   item?: PopItem
@@ -69,11 +77,15 @@ export interface InventoryAudit {
   id: string
   branch_id: string
   item_id: string
-  actor_clerk_id: string
+  actor_clerk_id?: string
+  performed_by_clerk_id?: string
   action: AuditAction
-  qty_before: number
-  qty_after: number
-  reason: string | null
+  qty_before?: number
+  qty_after?: number
+  quantity_before?: number
+  quantity_after?: number
+  reason?: string | null
+  notes?: string | null
   created_at: string
   branch?: Branch
   item?: PopItem
@@ -174,6 +186,13 @@ export interface ConsumptionData {
   month: string
   branch_name: string
   quantity: number
+}
+
+export interface BranchComparisonData {
+  branch: string
+  requisitions: number
+  approvals: number
+  dispatches: number
 }
 
 export interface AgingData {

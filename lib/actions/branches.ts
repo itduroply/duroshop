@@ -48,10 +48,22 @@ export async function createBranch(params: {
   }
 }
 
-export async function updateBranch(id: string, params: Partial<Branch>): Promise<ActionResult<Branch>> {
+export async function updateBranch(
+  id: string,
+  params: Partial<Branch>
+): Promise<ActionResult<Branch>>
+export async function updateBranch(
+  params: Partial<Branch> & { id: string }
+): Promise<ActionResult<Branch>>
+export async function updateBranch(
+  idOrParams: string | (Partial<Branch> & { id: string }),
+  params?: Partial<Branch>
+): Promise<ActionResult<Branch>> {
   try {
     const supabase = await createServiceClient()
-    const { id: _id, created_at: _ca, ...updateData } = params
+    const id = typeof idOrParams === 'string' ? idOrParams : idOrParams.id
+    const updateParams = typeof idOrParams === 'string' ? params ?? {} : idOrParams
+    const { id: _id, created_at: _ca, ...updateData } = updateParams
     const { data, error } = await supabase
       .from('branches')
       .update(updateData)

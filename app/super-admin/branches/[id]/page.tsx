@@ -56,7 +56,7 @@ export default function EditBranchPage() {
   async function onSubmit(values: FormValues) {
     setSubmitting(true)
     setError('')
-    const result = await updateBranch({ id, ...values })
+    const result = await updateBranch(id, values)
     if (result.success) {
       router.push('/super-admin/branches')
     } else {

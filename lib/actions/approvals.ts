@@ -27,7 +27,7 @@ export async function getPendingApprovals(
     if (branchId) query = query.eq('branch_id', branchId)
     const { data, error } = await query
     if (error) return { success: false, error: error.message }
-    return { success: true, data: (data ?? []) as Requisition[] }
+    return { success: true, data: (data ?? []) as unknown as Requisition[] }
   } catch (e) {
     return { success: false, error: String(e) }
   }

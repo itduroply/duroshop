@@ -41,18 +41,29 @@ export default async function SuperAdminDashboardPage() {
     d.setDate(d.getDate() - (6 - i))
     return d.toISOString().slice(0, 10)
   })
-  const consumptionData = days.map((day) => ({
-    date: day.slice(5),
-    requests: (recentReqs.data ?? []).filter((r) => r.created_at?.startsWith(day)).length,
-  }))
+  const consumptionData = days.map((day) => {
+    const date = day.slice(5)
+    const total = (recentReqs.data ?? []).filter((r) => r.created_at?.startsWith(day)).length
+    return {
+      month: date,
+      branch_name: 'All Branches',
+      quantity: total,
+    }
+  })
 
   // Branch comparison
-  const branchData = (branchStats.data ?? []).map((b) => ({
-    branch: (b.name as string).slice(0, 12),
-    requests: (recentReqs.data ?? []).filter(
+  const branchData = (branchStats.data ?? []).map((b) => {
+    const branchName = (b.name as string).slice(0, 12)
+    const requests = (recentReqs.data ?? []).filter(
       (r) => (r.branch as { name?: string })?.name === b.name
-    ).length,
-  }))
+    ).length
+    return {
+      branch: branchName,
+      requisitions: requests,
+      approvals: 0,
+      dispatches: 0,
+    }
+  })
 
   // Category breakdown (simplified from recipient_type)
   const catMap: Record<string, number> = {}
@@ -67,25 +78,17 @@ export default async function SuperAdminDashboardPage() {
     const bReqs = (recentReqs.data ?? []).filter(
       (r) => (r.branch as { name?: string })?.name === b.name
     )
-    return {
-      branch: (b.name as string).slice(0, 12),
-      '0-1d': bReqs.filter((r) => {
+    const row = {
+      branch_name: (b.name as string).slice(0, 12),
+      range_0_3: bReqs.filter((r) => {
         const age = (Date.now() - new Date(r.created_at).getTime()) / 86400000
-        return age <= 1
+        return age <= 3
       }).length,
-      '1-2d': bReqs.filter((r) => {
-        const age = (Date.now() - new Date(r.created_at).getTime()) / 86400000
-        return age > 1 && age <= 2
-      }).length,
-      '2-3d': bReqs.filter((r) => {
-        const age = (Date.now() - new Date(r.created_at).getTime()) / 86400000
-        return age > 2 && age <= 3
-      }).length,
-      '3d+': bReqs.filter((r) => {
-        const age = (Date.now() - new Date(r.created_at).getTime()) / 86400000
-        return age > 3
-      }).length,
+      range_4_7: 0,
+      range_8_15: 0,
+      range_over_15: 0,
     }
+    return row
   })
 
   return (

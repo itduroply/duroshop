@@ -67,7 +67,9 @@ export default async function SuperAdminAuditLogsPage() {
               {logs.map((log) => {
                 const item = log.item as { name?: string; sku?: string; unit?: string }
                 const branch = log.branch as { name?: string }
-                const delta = log.quantity_after - log.quantity_before
+                const before = log.quantity_before ?? log.qty_before ?? 0
+                const after = log.quantity_after ?? log.qty_after ?? 0
+                const delta = after - before
                 return (
                   <TableRow key={log.id}>
                     <TableCell className="text-xs text-[#64748B] whitespace-nowrap">
@@ -89,13 +91,13 @@ export default async function SuperAdminAuditLogsPage() {
                       </span>
                     </TableCell>
                     <TableCell className="text-sm text-[#64748B]">
-                      {log.quantity_before} {item?.unit}
+                      {before} {item?.unit}
                     </TableCell>
                     <TableCell className="text-sm text-[#64748B]">
-                      {log.quantity_after} {item?.unit}
+                      {after} {item?.unit}
                     </TableCell>
                     <TableCell className="text-sm text-[#64748B] max-w-[200px] truncate">
-                      {log.notes ?? '—'}
+                      {log.notes ?? log.reason ?? '—'}
                     </TableCell>
                   </TableRow>
                 )

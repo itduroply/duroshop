@@ -65,19 +65,30 @@ export default async function SuperAdminReportsPage() {
   }
 
   const consumptionData = days.map((day) => ({
-    date: day.slice(5),
-    requests: reqsByDay[day.slice(5)] ?? 0,
-    dispatched: distsByDay[day.slice(5)] ?? 0,
+    month: day.slice(5),
+    branch_name: 'All Branches',
+    quantity: reqsByDay[day.slice(5)] ?? 0,
   }))
   const branchData = (branchResult.data ?? []).map((b) => {
     const key = (b.name as string).slice(0, 12)
-    return { branch: key, requests: reqsByBranch[key] ?? 0, dispatched: distsByBranch[key] ?? 0 }
+    return {
+      branch: key,
+      requisitions: reqsByBranch[key] ?? 0,
+      approvals: 0,
+      dispatches: distsByBranch[key] ?? 0,
+    }
   })
   const categoryData = Object.entries(catMap).map(([name, value]) => ({ name, value }))
   const agingData = (branchResult.data ?? []).map((b) => {
     const key = (b.name as string).slice(0, 12)
     const a = agingByBranch[key] ?? { '0-1d': 0, '1-2d': 0, '2-3d': 0, '3d+': 0 }
-    return { branch: key, ...a }
+    return {
+      branch_name: key,
+      range_0_3: a['0-1d'] + a['1-2d'] + a['2-3d'],
+      range_4_7: 0,
+      range_8_15: 0,
+      range_over_15: a['3d+'] ?? 0,
+    }
   })
 
   return (

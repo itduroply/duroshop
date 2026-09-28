@@ -64,12 +64,12 @@ export default function ReceiveStockPage() {
     if (!branchId) return
     setSubmitting(true)
     setError('')
-    const result = await receiveStock({
-      branch_id: branchId,
-      item_id: values.item_id,
-      quantity: values.quantity,
-      notes: values.notes,
-    })
+    const result = await receiveStock(
+      branchId,
+      values.item_id,
+      values.quantity,
+      values.notes ?? 'Stock received'
+    )
     if (result.success) {
       router.push('/branch-admin/inventory')
     } else {

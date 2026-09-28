@@ -10,9 +10,11 @@ interface StockCardProps {
 }
 
 export function StockCard({ inventory, onAdjust }: StockCardProps) {
-  const isLowStock = inventory.available_qty <= inventory.low_stock_threshold
-  const maxQty = inventory.low_stock_threshold * 2 || 100
-  const stockPercent = Math.min(100, (inventory.available_qty / maxQty) * 100)
+  const availableQty = inventory.available_qty ?? 0
+  const lowStockThreshold = inventory.low_stock_threshold ?? 5
+  const isLowStock = availableQty <= lowStockThreshold
+  const maxQty = lowStockThreshold * 2 || 100
+  const stockPercent = Math.min(100, (availableQty / maxQty) * 100)
 
   return (
     <Card className="overflow-hidden transition-shadow hover:shadow-md">
@@ -49,13 +51,13 @@ export function StockCard({ inventory, onAdjust }: StockCardProps) {
           <div className="flex justify-between text-xs">
             <span className="text-[#64748B]">Available</span>
             <span className={`font-semibold ${isLowStock ? 'text-[#E67E22]' : 'text-[#27AE60]'}`}>
-              {inventory.available_qty} {inventory.item?.unit}
+              {availableQty} {inventory.item?.unit}
             </span>
           </div>
           <Progress value={stockPercent} className="h-1.5" />
           <div className="flex justify-between text-xs text-[#94A3B8]">
-            <span>Issued: {inventory.issued_qty}</span>
-            <span>Min: {inventory.low_stock_threshold}</span>
+            <span>Issued: {inventory.issued_qty ?? 0}</span>
+            <span>Min: {lowStockThreshold}</span>
           </div>
         </div>
         {onAdjust && (

@@ -23,7 +23,9 @@ export function useInventory(branchId: string) {
 
   useEffect(() => { fetchInventory() }, [fetchInventory])
 
-  const lowStockItems = inventory.filter((inv) => inv.available_qty <= inv.low_stock_threshold)
+  const lowStockItems = inventory.filter(
+    (inv) => (inv.available_qty ?? 0) <= (inv.low_stock_threshold ?? 5)
+  )
 
   return { inventory, lowStockItems, loading, error, refetch: fetchInventory }
 }
